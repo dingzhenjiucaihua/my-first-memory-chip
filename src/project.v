@@ -1,6 +1,6 @@
 `default_nettype none
 
-module tt_um_dingzhenjiucaihua_mem
+module tt_um_dingzhenjiucaihua_mem (
     input  wire [7:0] ui_in,    // 8位专用输入引脚
     output wire [7:0] uo_out,   // 8位专用输出引脚
     input  wire [7:0] uio_in,   // 双向引脚（输入）
@@ -16,7 +16,7 @@ module tt_um_dingzhenjiucaihua_mem
     wire data_in = ui_in[1];    // 1号输入脚作为“写入数据 (Data In)”
     reg  mem_bit;               // 内部 1-bit 物理存储触发器
 
-    // 2. 核心 1-bit 存储单元逻辑（与你在本地仿真的完全一致）
+    // 2. 核心 1-bit 存储单元逻辑
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             mem_bit <= 1'b0;        // 复位清零
