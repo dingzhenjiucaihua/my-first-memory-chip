@@ -1,41 +1,34 @@
-`default_nettype none
-`timescale 1ns / 1ps
+import cocotb
+from cocotb.clock import Clock
+from cocotb.triggers import ClockCycles
 
-module tb ();
+@cocotb.test()
+async def test_project(dut):
+    dut._log.info("Start 1-bit Memory Cell Test")
+    clock = Clock(dut.clk, 10, units="us")
+    cocotb.start_soon(clock.start())
 
-  initial begin
-    $dumpfile("tb.fst");
-    $dumpvars(0, tb);
-    #1;
-  end
+    # 1. Reset
+    dut.ena.value = 1
+    dut.ui_in.value = 0
+    dut.uio_in.value = 0
+    dut.rst_n.value = 0
+    await ClockCycles(dut.clk, 5)
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 2)
+    assert dut.uo_out.value == 0
 
-  reg clk;
-  reg rst_n;
-  reg ena;
-  reg [7:0] ui_in;
-  reg [7:0] uio_in;
-  wire [7:0] uo_out;
-  wire [7:0] uio_out;
-  wire [7:0] uio_oe;
+    # 2. Write '1' (ui_in[0]=we=1, ui_in[1]=data_in=1 -> 3)
+    dut.ui_in.value = 3
+    await ClockCycles(dut.clk, 2)
+    assert (int(dut.uo_out.value) & 1) == 1
 
-`ifdef GL_TEST
-  wire VPWR = 1'b1;
-  wire VGND = 1'b0;
-`endif
+    # 3. Hold '1' when we=0
+    dut.ui_in.value = 0
+    await ClockCycles(dut.clk, 3)
+    assert (int(dut.uo_out.value) & 1) == 1
 
-  tt_um_dingzhenjiucaihua_mem user_project (
-`ifdef GL_TEST
-      .VPWR(VPWR),
-      .VGND(VGND),
-`endif
-      .ui_in  (ui_in),
-      .uo_out (uo_out),
-      .uio_in (uio_in),
-      .uio_out(uio_out),
-      .uio_oe (uio_oe),
-      .ena    (ena),
-      .clk    (clk),
-      .rst_n  (rst_n)
-  );
-
-endmodule
+    # 4. Write '0' (we=1, data_in=0 -> 1)
+    dut.ui_in.value = 1
+    await ClockCycles(dut.clk, 2)
+    assert (int(dut.uo_out.value) & 1) == 0
