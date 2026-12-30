@@ -1,6 +1,6 @@
 `default_nettype none
 
-module tt_um_example (
+module tt_um_dingzhenjiucaihua_mem
     input  wire [7:0] ui_in,    // 8位专用输入引脚
     output wire [7:0] uo_out,   // 8位专用输出引脚
     input  wire [7:0] uio_in,   // 双向引脚（输入）
